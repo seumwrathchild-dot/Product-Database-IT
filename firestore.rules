@@ -1,0 +1,287 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default-deny global safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isOwner(userId) {
+      return isVerified() && request.auth.uid == userId;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function hasParentProfile(userId) {
+      return exists(/databases/$(database)/documents/users/$(userId)) &&
+        get(/databases/$(database)/documents/users/$(userId)).data.ownerId == request.auth.uid;
+    }
+
+    function isOptionalIsoString(val) {
+      return val == null || (val is string && val.size() <= 40);
+    }
+
+    function isOptionalDriveUrl(val) {
+      return val == null || (
+        val is string &&
+        val.size() >= 1 &&
+        val.size() <= 2000 &&
+        val.matches('^https://(drive|docs)\\.google\\.com/.+$')
+      );
+    }
+
+    function isStringList(val, maxItems) {
+      return val is list &&
+        val.size() <= maxItems &&
+        (val.size() == 0 || (val[0] is string && val[0].size() <= 160));
+    }
+
+    function isNonNegInt(val) {
+      return val is int && val >= 0;
+    }
+
+    function isPosInt(val) {
+      return val is int && val >= 1;
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['ownerId', 'email', 'displayName', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['ownerId', 'email', 'displayName', 'createdAt', 'updatedAt']) &&
+        data.ownerId is string && data.ownerId == userId && data.ownerId == request.auth.uid &&
+        data.email is string && data.email.size() <= 320 &&
+        data.displayName is string && data.displayName.size() <= 200 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidWorkspaceMeta(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'nextRepairSeqId', 'nextSalesSeqId', 'nextReplacementSeqId',
+          'estimatedBytes', 'repairCount', 'salesCount', 'replacementCount', 'releaseDateCount',
+          'repairUpdatedAt', 'salesUpdatedAt', 'replacementUpdatedAt', 'appendUpdatedAt',
+          'releaseDatesUpdatedAt', 'hasReleaseDates', 'products', 'models', 'distributors',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId', 'nextRepairSeqId', 'nextSalesSeqId', 'nextReplacementSeqId',
+          'estimatedBytes', 'repairCount', 'salesCount', 'replacementCount', 'releaseDateCount',
+          'repairUpdatedAt', 'salesUpdatedAt', 'replacementUpdatedAt', 'appendUpdatedAt',
+          'releaseDatesUpdatedAt', 'hasReleaseDates', 'products', 'models', 'distributors',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.ownerId is string && data.ownerId == userId && data.ownerId == request.auth.uid &&
+        isPosInt(data.nextRepairSeqId) &&
+        isPosInt(data.nextSalesSeqId) &&
+        isPosInt(data.nextReplacementSeqId) &&
+        isNonNegInt(data.estimatedBytes) &&
+        isNonNegInt(data.repairCount) &&
+        isNonNegInt(data.salesCount) &&
+        isNonNegInt(data.replacementCount) &&
+        isNonNegInt(data.releaseDateCount) &&
+        isOptionalIsoString(data.repairUpdatedAt) &&
+        isOptionalIsoString(data.salesUpdatedAt) &&
+        isOptionalIsoString(data.replacementUpdatedAt) &&
+        isOptionalIsoString(data.appendUpdatedAt) &&
+        isOptionalIsoString(data.releaseDatesUpdatedAt) &&
+        data.hasReleaseDates is bool &&
+        isStringList(data.products, 200) &&
+        isStringList(data.models, 1000) &&
+        isStringList(data.distributors, 1000) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidWorkspaceLinks(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'repairDriveUrl', 'salesDriveUrl', 'replacementDriveUrl',
+          'releaseDatesDriveUrl', 'snapshotDriveUrl', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId', 'repairDriveUrl', 'salesDriveUrl', 'replacementDriveUrl',
+          'releaseDatesDriveUrl', 'snapshotDriveUrl', 'createdAt', 'updatedAt'
+        ]) &&
+        data.ownerId is string && data.ownerId == userId && data.ownerId == request.auth.uid &&
+        isOptionalDriveUrl(data.repairDriveUrl) &&
+        isOptionalDriveUrl(data.salesDriveUrl) &&
+        isOptionalDriveUrl(data.replacementDriveUrl) &&
+        isOptionalDriveUrl(data.releaseDatesDriveUrl) &&
+        isOptionalDriveUrl(data.snapshotDriveUrl) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidWorkflowSettings(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'products', 'models', 'distributors',
+          'filterUpdatedAt', 'mergeUpdatedAt', 'slotsUpdatedAt', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId', 'products', 'models', 'distributors',
+          'filterUpdatedAt', 'mergeUpdatedAt', 'slotsUpdatedAt', 'createdAt', 'updatedAt'
+        ]) &&
+        data.ownerId is string && data.ownerId == userId && data.ownerId == request.auth.uid &&
+        isStringList(data.products, 100) &&
+        isStringList(data.models, 100) &&
+        isStringList(data.distributors, 100) &&
+        isOptionalIsoString(data.filterUpdatedAt) &&
+        isOptionalIsoString(data.mergeUpdatedAt) &&
+        isOptionalIsoString(data.slotsUpdatedAt) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidReleaseDateDoc(data, userId, modelKey) {
+      return data.keys().hasAll([
+          'ownerId', 'modelKey', 'model', 'releaseDate', 'product', 'series', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId', 'modelKey', 'model', 'releaseDate', 'product', 'series', 'createdAt', 'updatedAt'
+        ]) &&
+        data.ownerId is string && data.ownerId == userId && data.ownerId == request.auth.uid &&
+        data.modelKey is string && data.modelKey == modelKey && isValidId(data.modelKey) &&
+        data.model is string && data.model.size() >= 1 && data.model.size() <= 160 &&
+        (data.releaseDate == null || (data.releaseDate is string && data.releaseDate.size() == 10 && data.releaseDate.matches('^\\d{4}-\\d{2}-\\d{2}$'))) &&
+        (data.product == null || (data.product is string && data.product.size() <= 120)) &&
+        (data.series == null || (data.series is string && data.series.size() <= 120)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+      allow create: if isOwner(userId) &&
+        isValidId(userId) &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isOwner(userId) &&
+        isValidId(userId) &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['email', 'displayName', 'updatedAt']);
+      allow delete: if false;
+
+      match /workspace/meta {
+        allow get: if isOwner(userId) && isValidId(userId) && hasParentProfile(userId);
+        allow list: if false;
+        allow create: if isOwner(userId) &&
+          isValidId(userId) &&
+          isValidWorkspaceMeta(incoming(), userId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          hasParentProfile(userId);
+        allow update: if isOwner(userId) &&
+          isValidId(userId) &&
+          isValidWorkspaceMeta(incoming(), userId) &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'nextRepairSeqId', 'nextSalesSeqId', 'nextReplacementSeqId',
+            'estimatedBytes', 'repairCount', 'salesCount', 'replacementCount', 'releaseDateCount',
+            'repairUpdatedAt', 'salesUpdatedAt', 'replacementUpdatedAt', 'appendUpdatedAt',
+            'releaseDatesUpdatedAt', 'hasReleaseDates', 'products', 'models', 'distributors',
+            'updatedAt'
+          ]) &&
+          hasParentProfile(userId);
+        allow delete: if false;
+      }
+
+      match /workspace/links {
+        allow get: if isOwner(userId) && isValidId(userId) && hasParentProfile(userId);
+        allow list: if false;
+        allow create: if isOwner(userId) &&
+          isValidId(userId) &&
+          isValidWorkspaceLinks(incoming(), userId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          hasParentProfile(userId);
+        allow update: if isOwner(userId) &&
+          isValidId(userId) &&
+          isValidWorkspaceLinks(incoming(), userId) &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'repairDriveUrl', 'salesDriveUrl', 'replacementDriveUrl',
+            'releaseDatesDriveUrl', 'snapshotDriveUrl', 'updatedAt'
+          ]) &&
+          hasParentProfile(userId);
+        allow delete: if false;
+      }
+
+      match /workspace/workflow {
+        allow get: if isOwner(userId) && isValidId(userId) && hasParentProfile(userId);
+        allow list: if false;
+        allow create: if isOwner(userId) &&
+          isValidId(userId) &&
+          isValidWorkflowSettings(incoming(), userId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          hasParentProfile(userId);
+        allow update: if isOwner(userId) &&
+          isValidId(userId) &&
+          isValidWorkflowSettings(incoming(), userId) &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'products', 'models', 'distributors',
+            'filterUpdatedAt', 'mergeUpdatedAt', 'slotsUpdatedAt', 'updatedAt'
+          ]) &&
+          hasParentProfile(userId);
+        allow delete: if false;
+      }
+
+      match /releaseDates/{modelKey} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(modelKey) && hasParentProfile(userId);
+        allow list: if isOwner(userId) &&
+          isValidId(userId) &&
+          resource.data.ownerId == request.auth.uid &&
+          hasParentProfile(userId);
+        allow create: if isOwner(userId) &&
+          isValidId(userId) &&
+          isValidId(modelKey) &&
+          isValidReleaseDateDoc(incoming(), userId, modelKey) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          hasParentProfile(userId);
+        allow update: if isOwner(userId) &&
+          isValidId(userId) &&
+          isValidId(modelKey) &&
+          isValidReleaseDateDoc(incoming(), userId, modelKey) &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().modelKey == existing().modelKey &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'model', 'releaseDate', 'product', 'series', 'updatedAt'
+          ]) &&
+          hasParentProfile(userId);
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(modelKey) && hasParentProfile(userId);
+      }
+    }
+  }
+}

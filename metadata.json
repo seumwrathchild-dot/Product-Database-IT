@@ -1,0 +1,6 @@
+{
+  "name": "Product Database IT Clone",
+  "description": "Minimal application shell for Product Database IT Clone, ready for source code import.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

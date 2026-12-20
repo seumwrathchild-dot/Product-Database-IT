@@ -1,0 +1,165 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated workspace owner profile document",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "email": { "type": "string", "maxLength": 320 },
+        "displayName": { "type": "string", "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "email", "displayName", "createdAt", "updatedAt"]
+    },
+    "WorkspaceMeta": {
+      "title": "WorkspaceMeta",
+      "description": "Owner sequence counters, step update timestamps, local storage usage estimate, and filter autocomplete options for IT workbooks",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "nextRepairSeqId": { "type": "integer" },
+        "nextSalesSeqId": { "type": "integer" },
+        "nextReplacementSeqId": { "type": "integer" },
+        "estimatedBytes": { "type": "integer" },
+        "repairCount": { "type": "integer" },
+        "salesCount": { "type": "integer" },
+        "replacementCount": { "type": "integer" },
+        "releaseDateCount": { "type": "integer" },
+        "repairUpdatedAt": { "type": "string", "maxLength": 40 },
+        "salesUpdatedAt": { "type": "string", "maxLength": 40 },
+        "replacementUpdatedAt": { "type": "string", "maxLength": 40 },
+        "appendUpdatedAt": { "type": "string", "maxLength": 40 },
+        "releaseDatesUpdatedAt": { "type": "string", "maxLength": 40 },
+        "hasReleaseDates": { "type": "boolean" },
+        "products": { "type": "array", "description": "Up to 200 distinct IT product categories" },
+        "models": { "type": "array", "description": "Up to 1000 distinct IT models" },
+        "distributors": { "type": "array", "description": "Up to 1000 distinct IT distributors" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "nextRepairSeqId",
+        "nextSalesSeqId",
+        "nextReplacementSeqId",
+        "estimatedBytes",
+        "repairCount",
+        "salesCount",
+        "replacementCount",
+        "releaseDateCount",
+        "repairUpdatedAt",
+        "salesUpdatedAt",
+        "replacementUpdatedAt",
+        "appendUpdatedAt",
+        "releaseDatesUpdatedAt",
+        "hasReleaseDates",
+        "products",
+        "models",
+        "distributors",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "WorkspaceLinks": {
+      "title": "WorkspaceLinks",
+      "description": "Owner saved external Google Drive links for repair, sales, replacement, release dates, and report snapshot folders",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "repairDriveUrl": { "type": "string", "maxLength": 2000, "pattern": "^https://(drive|docs)\\.google\\.com/.+$" },
+        "salesDriveUrl": { "type": "string", "maxLength": 2000, "pattern": "^https://(drive|docs)\\.google\\.com/.+$" },
+        "replacementDriveUrl": { "type": "string", "maxLength": 2000, "pattern": "^https://(drive|docs)\\.google\\.com/.+$" },
+        "releaseDatesDriveUrl": { "type": "string", "maxLength": 2000, "pattern": "^https://(drive|docs)\\.google\\.com/.+$" },
+        "snapshotDriveUrl": { "type": "string", "maxLength": 2000, "pattern": "^https://(drive|docs)\\.google\\.com/.+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "repairDriveUrl",
+        "salesDriveUrl",
+        "replacementDriveUrl",
+        "releaseDatesDriveUrl",
+        "snapshotDriveUrl",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "WorkflowSettings": {
+      "title": "WorkflowSettings",
+      "description": "Owner active record filters (Product, Model, Distributor) and processing step update timestamps",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "products": { "type": "array", "description": "Up to 100 selected Product filters" },
+        "models": { "type": "array", "description": "Up to 100 selected Model filters" },
+        "distributors": { "type": "array", "description": "Up to 100 selected Distributor filters" },
+        "filterUpdatedAt": { "type": "string", "maxLength": 40 },
+        "mergeUpdatedAt": { "type": "string", "maxLength": 40 },
+        "slotsUpdatedAt": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "products",
+        "models",
+        "distributors",
+        "filterUpdatedAt",
+        "mergeUpdatedAt",
+        "slotsUpdatedAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ReleaseDateDoc": {
+      "title": "ReleaseDateDoc",
+      "description": "Imported IT model release date with optional Product category and Series",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "modelKey": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "model": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "releaseDate": { "type": "string", "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "product": { "type": "string", "maxLength": 120 },
+        "series": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "modelKey",
+        "model",
+        "releaseDate",
+        "product",
+        "series",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Authenticated workspace owner profile document (PII isolated to owner only)"
+    },
+    "/users/{userId}/workspace/meta": {
+      "schema": { "$ref": "#/entities/WorkspaceMeta" },
+      "description": "Owner sequence counters, row counts, step timestamps, and filter autocomplete values"
+    },
+    "/users/{userId}/workspace/links": {
+      "schema": { "$ref": "#/entities/WorkspaceLinks" },
+      "description": "Owner saved Google Drive links for workbook and snapshot folders"
+    },
+    "/users/{userId}/workspace/workflow": {
+      "schema": { "$ref": "#/entities/WorkflowSettings" },
+      "description": "Owner saved Product/Model/Distributor filters and processing step timestamps"
+    },
+    "/users/{userId}/releaseDates/{modelKey}": {
+      "schema": { "$ref": "#/entities/ReleaseDateDoc" },
+      "description": "Owner IT model release dates used for age calculation and monthly reports"
+    }
+  }
+}

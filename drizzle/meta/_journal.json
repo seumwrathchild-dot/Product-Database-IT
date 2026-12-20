@@ -1,0 +1,34 @@
+{
+  "version": "7",
+  "dialect": "sqlite",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "6",
+      "when": 1795359900309,
+      "tag": "0000_it_repair_table",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1795362503809,
+      "tag": "0001_repair_workbook_matching",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1795364724480,
+      "tag": "0002_it_sales_table",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1795365606726,
+      "tag": "0003_it_replacement_table",
+      "breakpoints": true
+    }
+  ]
+}
