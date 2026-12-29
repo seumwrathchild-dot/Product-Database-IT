@@ -1,3 +1,12 @@
+﻿# Product Database (IT)
+
+- **Live URL:** https://product-database-it.seumwrathchild-dot.workers.dev
+- **Hosting:** Cloudflare Workers (Static Assets, Vite 8 + React 19 PWA)
+- **Backend / Sync:** Firebase Auth (Google Sign-In), Cloud Firestore (`even-instrument-plhpf`), Google Drive workbook loader
+- **Full Deployment & Dependencies Guide:** [DEPLOYMENT.md](./DEPLOYMENT.md)
+- **Redeploy:** `npm run build && npx wrangler deploy --config wrangler.static.jsonc`
+
+---
 # vinext-starter
 
 A clean full-stack starter running on [vinext](https://github.com/cloudflare/vinext), with optional Cloudflare D1 and Drizzle support.
@@ -51,7 +60,7 @@ Local tool usage metrics are disabled by default. Set `WRANGLER_SEND_METRICS=tru
 - `dist/` contains generated deployment output; `.vinext/`, `.wrangler/`, and `.sites-runtime/` contain ignored local tool state
 - `db/index.ts` reads the D1 binding from the Cloudflare Worker environment
 - `db/schema.ts` starts intentionally empty
-- `@cloudflare/workers-types` provides Worker types; `cloudflare-env.d.ts` declares optional `DB`/`BUCKET` bindings—update these declarations if binding names change
+- `@cloudflare/workers-types` provides Worker types; `cloudflare-env.d.ts` declares optional `DB`/`BUCKET` bindingsâ€”update these declarations if binding names change
 - `examples/d1/` contains an optional D1 example surface
 - `drizzle.config.ts` supports local migration generation when needed
 
